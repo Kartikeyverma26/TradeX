@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — TradeX</title>
+    <meta name="color-scheme" content="light">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
+    <link href="../css/dashboard.css" rel="stylesheet">
+    <style>
+        body.auth-pending .dashboard-app { visibility: hidden; }
+        .auth-gate-message { position: fixed; inset: 0; display: grid; place-items: center; padding: 1rem; color: #475569; font: 500 0.95rem Inter, sans-serif; }
+        body:not(.auth-pending) .auth-gate-message { display: none; }
+    </style>
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+</head>
+<body class="auth-pending min-h-screen bg-slate-100 text-slate-900 font-sans antialiased">
+    <div class="auth-gate-message" role="status" aria-live="polite">Checking your TradeX session…</div>
+    <div class="dashboard-app flex h-screen flex-col overflow-hidden">
+        <header class="dashboard-header z-50 flex h-16 shrink-0 items-center">
+            <div class="dashboard-header__inner flex h-full w-full items-center gap-3 px-4 lg:px-6">
+                <a href="index.html" class="dashboard-brand flex items-center shrink-0 no-underline" aria-label="TradeX dashboard home"><img src="../assets/tradex-logo.svg" alt="TradeX Export Management System" style="width: 190px; max-width: 32vw; height: auto"></a>
+
+                <nav class="dashboard-nav flex items-center gap-1" aria-label="Workspace sections">
+                    <a href="#dashboard" class="nav-link flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold" data-section="dashboard" title="Dashboard" aria-label="Dashboard">
+                        <span class="nav-link-icon" aria-hidden="true"><i class="fas fa-chart-line"></i></span><span class="nav-link-label">Dashboard</span>
+                    </a>
+                    <a href="#products" class="nav-link active flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold" data-section="products" title="Products" aria-label="Products" aria-current="page">
+                        <span class="nav-link-icon" aria-hidden="true"><i class="fas fa-boxes-stacked"></i></span><span class="nav-link-label">Products</span>
+                    </a>
+                    <a href="#clients" class="nav-link flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold" data-section="clients" title="Clients" aria-label="Clients">
+                        <span class="nav-link-icon" aria-hidden="true"><i class="fas fa-address-book"></i></span><span class="nav-link-label">Clients</span>
+                    </a>
+                    <a href="#shipments" class="nav-link flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold" data-section="shipments" title="Shipments" aria-label="Shipments">
+                        <span class="nav-link-icon" aria-hidden="true"><i class="fas fa-truck-fast"></i></span><span class="nav-link-label">Shipments</span>
+                    </a>
+                </nav>
+
+                <div class="ml-auto flex items-center gap-2 sm:gap-3">
+                    <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm" aria-label="Export current data to CSV">
+                        <i class="fas fa-file-csv" aria-hidden="true"></i>
+                        <span class="hidden sm:inline">Export CSV</span>
+                    </button>
+
+                    <button type="button" id="exportPdfBtn" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm" aria-label="Download current section as PDF">
+                        <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                        <span class="hidden sm:inline">Download PDF</span>
+                    </button>
+
+                    <button type="button" id="primaryActionBtn" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2" aria-label="Add Product">
+                        <i class="fas fa-plus" id="primaryActionIcon" aria-hidden="true"></i>
+                        <span id="primaryActionLabel" class="btn-primary-action__label hidden sm:inline">Add Product</span>
+                    </button>
+
+                    <div class="relative">
+                        <button type="button" id="userMenuTrigger" class="user-avatar-btn flex h-10 w-10 items-center justify-center overflow-hidden rounded-full ring-2 ring-slate-200 transition hover:ring-brand-500" aria-label="Account menu">
+                            <img data-user-avatar src="" alt="User" class="user-avatar-btn__img h-full w-full object-cover" width="40" height="40">
+                            <span class="user-avatar-btn__icon" data-user-avatar-icon aria-hidden="true"><span class="user-avatar-initials" data-user-avatar-initials>EN</span></span>
+                        </button>
+                        <div id="userMenu" class="dashboard-user-menu hidden absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+                            <button type="button" id="signOutBtn" class="flex w-full items-center gap-2.5 px-4 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50">
+                                <i class="fas fa-right-from-bracket w-4"></i> Sign out
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-workspace flex min-h-0 flex-1 overflow-hidden">
+            <div class="dashboard-main-col flex min-h-0 min-w-0 flex-1 flex-col">
+            <!-- Main content -->
+            <main class="dashboard-main flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8">
+                <div class="mx-auto max-w-7xl">
+                <section id="section-dashboard" class="dashboard-section hidden">
+                    <header class="mb-6">
+                        <span class="section-eyebrow"><i class="fas fa-chart-line" aria-hidden="true"></i> Trade overview</span>
+                        <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Dashboard</h1>
+                        <p class="mt-1.5 text-sm text-slate-500">One Platform. Complete Trade Management. Your current products, clients, and shipments at a glance.</p>
+                    </header>
+                    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <article class="stat-card stat-card--fancy"><div class="flex items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Products</p><h3 id="overviewProducts" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">—</h3></div><div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-500/25"><i class="fas fa-box" aria-hidden="true"></i></div></div></article>
+                        <article class="stat-card stat-card--fancy"><div class="flex items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Clients</p><h3 id="overviewClients" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">—</h3></div><div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-brand-600 text-white shadow-md shadow-sky-500/25"><i class="fas fa-users" aria-hidden="true"></i></div></div></article>
+                        <article class="stat-card stat-card--fancy"><div class="flex items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Shipments</p><h3 id="overviewShipments" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">—</h3></div><div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-md shadow-teal-500/25"><i class="fas fa-truck-fast" aria-hidden="true"></i></div></div></article>
+                        <article class="stat-card stat-card--fancy"><div class="flex items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Units in Stock</p><h3 id="overviewStock" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">—</h3></div><div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-md shadow-indigo-500/25"><i class="fas fa-cubes" aria-hidden="true"></i></div></div></article>
+                        <article class="stat-card stat-card--fancy"><div class="flex items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Low Stock Alerts</p><h3 id="overviewLowStock" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">—</h3></div><div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i></div></div></article>
+                        <article class="stat-card stat-card--fancy"><div class="flex items-start justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Shipments</p><h3 id="overviewPending" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">—</h3></div><div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-md shadow-emerald-500/25"><i class="fas fa-clock" aria-hidden="true"></i></div></div></article>
+                    </div>
+                    <div class="grid gap-6 lg:grid-cols-2">
+                        <article class="panel-card p-5"><h2 class="font-bold text-slate-900">Monthly Revenue</h2><p class="mt-1 text-sm text-slate-500">Revenue requires order records, which the current backend does not provide.</p><div class="mt-5 flex min-h-40 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 text-center text-sm text-slate-500">No revenue data available from the current API</div></article>
+                        <article class="panel-card p-5"><h2 class="font-bold text-slate-900">Shipment Status</h2><p class="mt-1 text-sm text-slate-500">Live distribution from saved shipment records</p><div class="mt-5 space-y-4" id="overviewShipmentChart"><p class="text-sm text-slate-500">Loading shipment data…</p></div></article>
+                        <article class="panel-card p-5"><h2 class="font-bold text-slate-900">Recent Shipments</h2><p class="mt-1 text-sm text-slate-500">Latest saved shipment records</p><div class="mt-4 overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b border-slate-100 text-xs uppercase text-slate-500"><th class="py-2 pr-3">Shipment</th><th class="py-2 pr-3">Client</th><th class="py-2">Status</th></tr></thead><tbody id="overviewRecentShipments"><tr><td colspan="3" class="py-4 text-slate-500">Loading shipment data…</td></tr></tbody></table></div></article>
+                        <article class="panel-card p-5"><h2 class="font-bold text-slate-900">Recent Orders</h2><p class="mt-1 text-sm text-slate-500">Orders require the order module and database tables.</p><div class="mt-5 flex min-h-24 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 text-center text-sm text-slate-500">No order data is available from the current API</div></article>
+                        <article class="panel-card p-5"><h2 class="font-bold text-slate-900">Recent Activities</h2><p class="mt-1 text-sm text-slate-500">Latest shipment records</p><div id="overviewRecentActivity" class="mt-4 space-y-3"><p class="text-sm text-slate-500">Loading activity…</p></div></article>
+                        <article class="panel-card p-5"><h2 class="font-bold text-slate-900">Low Stock Alerts</h2><p class="mt-1 text-sm text-slate-500">Products currently at 10 or fewer units</p><div id="overviewLowStockList" class="mt-4 space-y-3"><p class="text-sm text-slate-500">Loading inventory…</p></div></article>
+                    </div>
+                </section>
+                <!-- Products -->
+                <section id="section-products" class="dashboard-section section-visible">
+                    <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <span class="section-eyebrow"><i class="fas fa-cubes" aria-hidden="true"></i> Inventory &amp; Catalog</span>
+                            <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Products</h1>
+                            <p class="mt-1.5 text-sm text-slate-500">Manage export inventory, pricing, stock levels, and destination markets</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="productSort" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 min-w-[11rem]">
+                                <option value="id,asc">Sort: ID ↑</option>
+                                <option value="id,desc">Sort: ID ↓</option>
+                                <option value="name,asc">Sort: Name A–Z</option>
+                                <option value="price,desc">Sort: Price ↓</option>
+                            </select>
+                        </div>
+                    </header>
+
+                    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Products</p>
+                                    <h3 id="totalProducts" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-500/25">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Quantity</p>
+                                    <h3 id="totalQuantity" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-brand-600 text-white shadow-md shadow-sky-500/25">
+                                    <i class="fas fa-cubes"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Average Price</p>
+                                    <h3 id="averagePrice" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">₹0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-md shadow-teal-500/25">
+                                    <i class="fas fa-rupee-sign"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Categories</p>
+                                    <h3 id="totalCategories" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-md shadow-indigo-500/25">
+                                    <i class="fas fa-tags"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600 text-xs">
+                                    <i class="fas fa-list" aria-hidden="true"></i>
+                                </span>
+                                <h2 class="font-semibold text-slate-900">Product listing</h2>
+                            </div>
+                            <span id="productsCount" class="dashboard-count-pill">—</span>
+                        </div>
+                        <div class="p-5">
+                            <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                                <div class="relative flex-1 min-w-[200px]">
+                                    <i class="fas fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input id="productSearch" type="search" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" placeholder="Search by product name…" autocomplete="off">
+                                </div>
+                                <select id="categoryFilter" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 sm:max-w-[200px] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+                                    <option value="">All categories</option>
+                                </select>
+                                <button id="filterBtn" type="button" class="btn-toolbar inline-flex items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm font-semibold text-brand-700">
+                                    <i class="fas fa-filter"></i> Filter
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto rounded-xl border border-slate-200/90">
+                                <table class="data-table w-full text-left text-sm">
+                                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                        <tr>
+                                            <th class="px-4 py-3.5">Name</th>
+                                            <th class="px-4 py-3.5">Category</th>
+                                            <th class="px-4 py-3.5">Price</th>
+                                            <th class="px-4 py-3.5">Qty</th>
+                                            <th class="px-4 py-3.5">Destination</th>
+                                            <th class="px-4 py-3.5">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="productsBody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex gap-2">
+                                    <button id="prevProducts" type="button" class="btn-page rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700" disabled>Previous</button>
+                                    <button id="nextProducts" type="button" class="btn-page rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-700">Next</button>
+                                </div>
+                                <small id="productsPageInfo" class="font-medium text-slate-500">Page 1 of 1</small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Clients -->
+                <section id="section-clients" class="dashboard-section hidden">
+                    <header class="mb-6">
+                        <span class="section-eyebrow"><i class="fas fa-address-book" aria-hidden="true"></i> Global Partners</span>
+                        <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Clients</h1>
+                        <p class="mt-1.5 text-sm text-slate-500">International buyers, partner organizations, and regional contacts</p>
+                    </header>
+
+                    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Clients</p>
+                                    <h3 id="totalClients" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-500/25">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Countries</p>
+                                    <h3 id="clientCountries" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-brand-600 text-white shadow-md shadow-sky-500/25">
+                                    <i class="fas fa-globe-americas"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Companies</p>
+                                    <h3 id="clientCompanies" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-md shadow-teal-500/25">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Partners</p>
+                                    <h3 id="activeClients" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-md shadow-indigo-500/25">
+                                    <i class="fas fa-user-check"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600 text-xs">
+                                    <i class="fas fa-address-card" aria-hidden="true"></i>
+                                </span>
+                                <h2 class="font-semibold text-slate-900">Client directory</h2>
+                            </div>
+                            <span id="clientsCount" class="dashboard-count-pill">—</span>
+                        </div>
+                        <div class="p-5">
+                            <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                                <div class="relative flex-1 min-w-[200px]">
+                                    <i class="fas fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input id="clientSearch" type="search" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" placeholder="Search clients, companies, or emails…" autocomplete="off">
+                                </div>
+                                <select id="clientCountryFilter" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 sm:max-w-[220px] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" aria-label="Filter by country">
+                                    <option value="">All countries</option>
+                                </select>
+                            </div>
+                            <div class="overflow-x-auto rounded-xl border border-slate-200/90">
+                                <table class="data-table w-full text-left text-sm">
+                                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                        <tr>
+                                            <th class="px-4 py-3.5">Name</th>
+                                            <th class="px-4 py-3.5">Company</th>
+                                            <th class="px-4 py-3.5">Country</th>
+                                            <th class="px-4 py-3.5">Email</th>
+                                            <th class="px-4 py-3.5">Status</th>
+                                            <th class="px-4 py-3.5">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="clientsBody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex gap-2">
+                                    <button id="prevClients" type="button" class="btn-page rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700" disabled>Previous</button>
+                                    <button id="nextClients" type="button" class="btn-page rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-700">Next</button>
+                                </div>
+                                <small id="clientsPageInfo" class="font-medium text-slate-500">Page 1 of 1</small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Shipments -->
+                <section id="section-shipments" class="dashboard-section hidden">
+                    <header class="mb-6">
+                        <span class="section-eyebrow"><i class="fas fa-route" aria-hidden="true"></i> Logistics &amp; Fulfillment</span>
+                        <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Shipments</h1>
+                        <p class="mt-1.5 text-sm text-slate-500">Track export dispatches from pending preparation to final delivery</p>
+                    </header>
+
+                    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Shipments</p>
+                                    <h3 id="totalShipments" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-md shadow-brand-500/25">
+                                    <i class="fas fa-truck-fast"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending</p>
+                                    <h3 id="pendingShipments" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-md shadow-amber-500/25">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">In Transit</p>
+                                    <h3 id="transitShipments" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-brand-600 text-white shadow-md shadow-sky-500/25">
+                                    <i class="fas fa-truck"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card--fancy">
+                            <div class="flex items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Delivered</p>
+                                    <h3 id="deliveredShipments" class="mt-1.5 text-2xl font-extrabold tabular-nums text-slate-900">0</h3>
+                                </div>
+                                <div class="stat-icon-box flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-md shadow-teal-500/25">
+                                    <i class="fas fa-circle-check"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600 text-xs">
+                                    <i class="fas fa-truck-fast" aria-hidden="true"></i>
+                                </span>
+                                <h2 class="font-semibold text-slate-900">Shipment tracking</h2>
+                            </div>
+                            <span id="shipmentsCount" class="dashboard-count-pill">—</span>
+                        </div>
+                        <div class="p-5">
+                            <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                                <div class="relative flex-1 min-w-[200px]">
+                                    <i class="fas fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                    <input id="shipmentSearch" type="search" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" placeholder="Search by ID, product, client…" autocomplete="off">
+                                </div>
+                                <select id="shipmentStatusFilter" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 sm:max-w-[200px] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" aria-label="Filter by status">
+                                    <option value="">All statuses</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Transit">In Transit</option>
+                                    <option value="Delivered">Delivered</option>
+                                </select>
+                            </div>
+                            <div class="overflow-x-auto rounded-xl border border-slate-200/90">
+                                <table class="data-table w-full text-left text-sm">
+                                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                        <tr>
+                                            <th class="px-4 py-3.5">ID</th>
+                                            <th class="px-4 py-3.5">Product</th>
+                                            <th class="px-4 py-3.5">Client</th>
+                                            <th class="px-4 py-3.5">Date</th>
+                                            <th class="px-4 py-3.5">Status</th>
+                                            <th class="px-4 py-3.5">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="shipmentsBody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex gap-2">
+                                    <button id="prevShipments" type="button" class="btn-page rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700" disabled>Previous</button>
+                                    <button id="nextShipments" type="button" class="btn-page rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-700">Next</button>
+                                </div>
+                                <small id="shipmentsPageInfo" class="font-medium text-slate-500">Page 1 of 1</small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                </div>
+            </main>
+
+        <footer class="dashboard-footer shrink-0 border-t border-slate-200 bg-white px-4 py-3 text-xs lg:px-8">
+            <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row">
+                <nav class="flex flex-wrap justify-center gap-4" aria-label="Footer navigation">
+                    <a href="../index.html" class="font-medium text-slate-600 transition hover:text-brand-600">Home</a>
+                    <a href="resources.html" class="font-medium text-slate-600 transition hover:text-brand-600">Resources</a>
+                    <a href="company.html" class="font-medium text-slate-600 transition hover:text-brand-600">Company</a>
+                    <a href="legal.html" class="font-medium text-slate-600 transition hover:text-brand-600">Legal</a>
+                    <a href="../index.html?auth=login" class="font-medium text-slate-600 transition hover:text-brand-600">Sign in</a>
+                    <a href="../index.html?auth=signup" class="font-medium text-slate-600 transition hover:text-brand-600">Register</a>
+                </nav>
+            </div>
+        </footer>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[110] flex max-w-sm flex-col gap-2" aria-live="polite"></div>
+
+    <div id="quickFindModal" class="quick-find-modal" hidden>
+        <div class="quick-find-backdrop" data-quick-find-close></div>
+        <section class="quick-find-panel" role="dialog" aria-modal="true" aria-labelledby="quickFindTitle">
+            <header class="quick-find-heading">
+                <span class="quick-find-heading__icon" aria-hidden="true"><i class="fas fa-magnifying-glass"></i></span>
+                <div class="min-w-0">
+                    <h2 id="quickFindTitle">Find anything</h2>
+                    <p>Search products, clients, and shipments</p>
+                </div>
+                <button type="button" class="quick-find-close" data-quick-find-close aria-label="Close quick find">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+            <label class="quick-find-input-wrap">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="quickFindInput" type="search" autocomplete="off" placeholder="Try a name, company, country, or shipment ID…" aria-label="Search all records">
+                <kbd>ESC</kbd>
+            </label>
+            <div id="quickFindResults" class="quick-find-results" aria-label="Search results"></div>
+            <footer class="quick-find-footer"><span><kbd>Ctrl</kbd> + <kbd>K</kbd> to open</span><span><kbd>Enter</kbd> to open a result</span></footer>
+        </section>
+    </div>
+
+    <!-- Product modal -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header flex items-center justify-between px-5 py-4">
+                    <h5 id="productModalTitle" class="text-lg font-bold text-slate-900">Add Product</h5>
+                    <button type="button" class="btn-close flex h-8 w-8 items-center justify-center rounded-lg text-slate-400" data-modal-close aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body px-5 py-4">
+                    <form id="productForm" class="space-y-4">
+                        <input type="hidden" id="productId">
+                        <div>
+                            <label class="mb-1 block text-sm font-semibold text-slate-700" for="productName">Product name</label>
+                            <input id="productName" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-semibold text-slate-700" for="productCategory">Category</label>
+                            <input id="productCategory" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                        </div>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="mb-1 block text-sm font-semibold text-slate-700" for="productPrice">Price (₹)</label>
+                                <input id="productPrice" type="number" step="0.01" min="0" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-sm font-semibold text-slate-700" for="productQuantity">Quantity</label>
+                                <input id="productQuantity" type="number" min="0" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-semibold text-slate-700" for="productDestination">Destination country</label>
+                            <input id="productDestination" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
+                    <button type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" data-modal-close>Cancel</button>
+                    <button id="saveProduct" type="button" class="rounded-xl bg-gradient-to-r from-brand-600 to-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:brightness-110">Save product</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client modal -->
+    <div class="modal fade" id="clientModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header flex items-center justify-between px-5 py-4">
+                    <h5 id="clientModalTitle" class="text-lg font-bold text-slate-900">Add Client</h5>
+                    <button type="button" class="btn-close flex h-8 w-8 items-center justify-center rounded-lg text-slate-400" data-modal-close aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body px-5 py-4">
+                    <form id="clientForm" class="space-y-4">
+                        <input type="hidden" id="clientId">
+                        <div>
+                            <label class="mb-1 block text-sm font-semibold text-slate-700" for="clientName">Client name</label>
+                            <input id="clientName" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-semibold text-slate-700" for="clientCompany">Company</label>
+                            <input id="clientCompany" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-semibold text-slate-700" for="clientEmail">Email</label>
+                            <input id="clientEmail" type="email" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-semibold text-slate-700" for="clientCountry">Country</label>
+                            <input id="clientCountry" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
+                    <button type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" data-modal-close>Cancel</button>
+                    <button id="saveClient" type="button" class="rounded-xl bg-gradient-to-r from-brand-600 to-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:brightness-110">Save client</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shipment modal -->
+    <div class="modal fade" id="shipmentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header flex items-center justify-between px-5 py-4">
+                    <h5 id="shipmentModalTitle" class="text-lg font-bold text-slate-900">Add Shipment</h5>
+                    <button type="button" class="btn-close flex h-8 w-8 items-center justify-center rounded-lg text-slate-400" data-modal-close aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body px-5 py-4">
+                    <form id="shipmentForm" class="space-y-4">
+                        <input type="hidden" id="shipmentId">
+                        <div>
+                            <label class="mb-1 block text-sm font-semibold text-slate-700" for="shipmentProduct">Product</label>
+                            <select id="shipmentProduct" class="form-select w-full rounded-xl px-4 py-2.5 text-sm" required>
+                                <option value="">Select a product</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-semibold text-slate-700" for="shipmentClient">Client</label>
+                            <select id="shipmentClient" class="form-select w-full rounded-xl px-4 py-2.5 text-sm" required>
+                                <option value="">Select a client</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="mb-1 block text-sm font-semibold text-slate-700" for="shipmentStatus">Status</label>
+                                <select id="shipmentStatus" class="form-select w-full rounded-xl px-4 py-2.5 text-sm" required>
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Transit">In Transit</option>
+                                    <option value="Delivered">Delivered</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-sm font-semibold text-slate-700" for="shipmentDate">Shipment date</label>
+                                <input id="shipmentDate" type="date" class="form-control w-full rounded-xl px-4 py-2.5 text-sm" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
+                    <button type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" data-modal-close>Cancel</button>
+                    <button id="saveShipment" type="button" class="rounded-xl bg-gradient-to-r from-brand-600 to-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:brightness-110">Save shipment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product detail modal -->
+    <div class="modal fade" id="productDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header flex items-center justify-between px-5 py-4">
+                    <h5 class="text-lg font-bold text-slate-900">Product details</h5>
+                    <button type="button" class="btn-close flex h-8 w-8 items-center justify-center rounded-lg text-slate-400" data-modal-close aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body px-5 py-4" id="productDetailBody"></div>
+                <div class="modal-footer flex justify-end border-t border-slate-100 px-5 py-4">
+                    <button type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" data-modal-close>Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm delete modal -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header flex items-center justify-between px-5 py-4">
+                    <h5 class="text-lg font-bold text-slate-900">Confirm deletion</h5>
+                    <button type="button" class="btn-close flex h-8 w-8 items-center justify-center rounded-lg text-slate-400" data-modal-close aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body px-5 py-4">
+                    <p id="confirmMessage" class="text-slate-600">Are you sure you want to delete this item?</p>
+                </div>
+                <div class="modal-footer flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
+                    <button type="button" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" data-modal-close>Cancel</button>
+                    <button type="button" id="confirmDeleteBtn" class="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/script.js"></script>
+</body>
+</html>

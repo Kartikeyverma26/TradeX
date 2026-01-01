@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 175" role="img" aria-labelledby="title desc">
+  <title id="title">TradeX Export Management System</title>
+  <desc id="desc">TradeX wordmark with a green export chart icon.</desc>
+  <rect x="21" y="25" width="133" height="132" rx="29" fill="#208454"/>
+  <rect x="52" y="89" width="23" height="35" rx="7" fill="#fff"/>
+  <rect x="85" y="65" width="23" height="59" rx="7" fill="#fff"/>
+  <rect x="118" y="42" width="23" height="82" rx="7" fill="#36c481"/>
+  <text x="183" y="105" font-family="Arial, Helvetica, sans-serif" font-size="65" font-weight="700" letter-spacing="1"><tspan fill="#0c2a1e">Trade</tspan><tspan fill="#29bb79">X</tspan></text>
+  <text x="185" y="130" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="1.6" fill="#648071">EXPORT MANAGEMENT SYSTEM</text>
+</svg>

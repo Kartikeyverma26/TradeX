@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240" role="img" aria-labelledby="title">
+  <title id="title">Secure access</title>
+  <rect x="45" y="23" width="189" height="189" rx="40" fill="#208454"/>
+  <circle cx="139.5" cy="92" r="47" fill="none" stroke="#fff" stroke-width="23"/>
+  <rect x="76" y="115" width="127" height="84" rx="14" fill="#fff"/>
+  <circle cx="139.5" cy="154" r="11.5" fill="#208454"/>
+  <rect x="135" y="160" width="9" height="21" rx="4.5" fill="#208454"/>
+</svg>

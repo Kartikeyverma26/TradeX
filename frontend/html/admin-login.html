@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin sign in — TradeX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="../css/auth.css">
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+</head>
+<body class="auth-page admin-page h-full font-sans antialiased text-slate-900">
+    <div class="flex min-h-full min-h-[100dvh]">
+        <!-- Left panel -->
+        <aside class="admin-hero hidden lg:flex lg:w-[44%] flex-col justify-between p-10 xl:p-12">
+            <a href="../index.html?auth=login" class="admin-back-link">
+                <i class="fas fa-arrow-left"></i> Back to user sign in
+            </a>
+
+            <div class="admin-hero__content">
+                <div class="admin-hero__brand">
+                    <div class="admin-initials-badge admin-initials-badge--lg" aria-hidden="true">
+                        <span>AD</span>
+                    </div>
+                    <div class="admin-hero__brand-text">
+                        <span class="admin-hero__badge-label">Administrator</span>
+                        <p class="admin-hero__badge-email">admin@tradex.com</p>
+                    </div>
+                </div>
+                <h1 class="admin-hero__title">Admin portal</h1>
+                <p class="admin-hero__text">
+                    Secure access for operators. Manage settings, users, and platform controls.
+                </p>
+                <ul class="admin-hero__list">
+                    <li><i class="fas fa-circle-check"></i> Full dashboard access</li>
+                    <li><i class="fas fa-circle-check"></i> User &amp; data management</li>
+                    <li><i class="fas fa-circle-check"></i> Role-verified session access</li>
+                </ul>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300/75">
+                <span>TradeX · Internal use only</span>
+                <div class="flex gap-4">
+                    <a href="../index.html" class="hover:text-white">Home</a>
+                    <a href="resources.html" class="hover:text-white">Resources</a>
+                    <a href="company.html" class="hover:text-white">Company</a>
+                    <a href="legal.html" class="hover:text-white">Legal</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Sign-in panel -->
+        <main class="admin-panel flex-1">
+            <div class="admin-card">
+                <a href="../index.html?auth=login" class="admin-back-link lg:hidden mb-6">
+                    <i class="fas fa-arrow-left"></i> Back to user sign in
+                </a>
+
+                <div class="admin-card__header">
+                    <span class="admin-card__icon" aria-hidden="true">
+                        <span class="user-avatar-initials user-avatar-initials--lg">AD</span>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 class="text-2xl font-bold text-slate-900">Admin sign in</h2>
+                        <p class="mt-1 text-sm text-slate-600">Authorized personnel only</p>
+                        <p class="admin-card__email mt-1 truncate text-sm font-medium text-indigo-600">admin@tradex.com</p>
+                    </div>
+                </div>
+
+                <div id="authError" class="auth-error hidden mt-5" role="alert">
+                    <i class="fas fa-circle-exclamation auth-error__icon" aria-hidden="true"></i>
+                    <span class="auth-error__text"></span>
+                </div>
+
+                <form id="adminForm" class="mt-6 space-y-4">
+                    <div>
+                        <label for="adminEmail" class="mb-1.5 block text-sm font-semibold text-slate-700">Admin email</label>
+                        <div class="auth-field">
+                            <i class="fas fa-envelope auth-field__icon" aria-hidden="true"></i>
+                            <input id="adminEmail" type="email" required autocomplete="username" placeholder="admin@tradex.com"
+                                class="auth-field__input auth-field__input--admin">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="adminPassword" class="mb-1.5 block text-sm font-semibold text-slate-700">Password</label>
+                        <div class="auth-field">
+                            <i class="fas fa-lock auth-field__icon" aria-hidden="true"></i>
+                            <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Enter admin password"
+                                class="auth-field__input auth-field__input--admin auth-field__input--password">
+                            <button type="button" class="auth-field__toggle" data-toggle-password="adminPassword" aria-label="Show password" title="Show password">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-admin-submit mt-2" id="adminSignInButton">
+                        <i class="fas fa-right-to-bracket mr-2 opacity-90"></i>
+                        <span>Enter admin dashboard</span>
+                    </button>
+                </form>
+
+                <div class="admin-demo-hint">
+                    <p class="admin-demo-hint__label"><i class="fas fa-shield-halved"></i> Protected access</p>
+                    <p class="admin-demo-hint__creds">Use the administrator account configured by your system administrator.</p>
+                    <p class="admin-demo-hint__note">Administrator credentials are not stored in the frontend.</p>
+                </div>
+
+                <nav class="auth-page-links" aria-label="All pages">
+                    <a href="../index.html">Home</a>
+                    <a href="../index.html?auth=login">User Sign in</a>
+                    <a href="../index.html?auth=signup">Create account</a>
+                    <a href="resources.html">Resources</a>
+                    <a href="company.html">Company</a>
+                    <a href="legal.html">Legal</a>
+                </nav>
+            </div>
+        </main>
+    </div>
+    <script src="../js/password-toggle.js"></script>
+    <script src="../js/admin-login.js"></script>
+</body>
+</html>

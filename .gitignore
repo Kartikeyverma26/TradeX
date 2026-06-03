@@ -1,0 +1,5 @@
+frontend/config.local.js
+*.log
+backend/node_modules/
+backend/.env
+backend/target/

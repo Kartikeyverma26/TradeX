@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in — ExportNest</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="../css/custom.css">
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+</head>
+<body class="auth-page h-full font-sans antialiased text-slate-900">
+    <div class="flex min-h-full min-h-[100dvh]">
+        <!-- Left panel -->
+        <aside class="auth-hero hidden lg:flex lg:w-[44%] flex-col justify-between p-10 xl:p-12 text-white">
+            <div class="flex items-center gap-3">
+                <span class="brand-mark brand-mark--lg brand-mark--on-dark" aria-hidden="true">
+                    <span class="material-symbols-rounded">public</span>
+                </span>
+                <span class="text-xl font-bold tracking-tight">ExportNest</span>
+            </div>
+
+            <div class="auth-hero__content max-w-md">
+                <h1 class="text-3xl font-bold leading-tight tracking-tight">Ship smarter.<br>Scale globally.</h1>
+                <p class="mt-4 text-indigo-100/95 text-[0.9375rem] leading-relaxed">
+                    Your export dashboard for products, clients, and shipments.
+                </p>
+                <ul class="auth-hero__list mt-8 space-y-3">
+                    <li><i class="fas fa-check"></i> Track shipments in real time</li>
+                    <li><i class="fas fa-check"></i> Manage international clients</li>
+                    <li><i class="fas fa-check"></i> View export analytics</li>
+                </ul>
+            </div>
+
+            <p class="text-sm text-indigo-200/75">Made by Kartikey with ❤️</p>
+        </aside>
+
+        <!-- Sign-in panel -->
+        <main class="auth-panel flex-1">
+            <div class="auth-card">
+                <div class="mb-6 lg:hidden flex items-center gap-3">
+                    <span class="brand-mark brand-mark--md" aria-hidden="true">
+                        <span class="material-symbols-rounded">public</span>
+                    </span>
+                    <span class="text-xl font-bold text-slate-900">ExportNest</span>
+                </div>
+
+                <h2 class="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h2>
+                <p class="mt-1.5 text-slate-600 text-[0.9375rem]">Sign in to continue to your export dashboard.</p>
+
+                <div id="authError" class="auth-error hidden mt-5" role="alert">
+                    <i class="fas fa-circle-exclamation auth-error__icon" aria-hidden="true"></i>
+                    <span class="auth-error__text"></span>
+                </div>
+
+                <form id="signInForm" class="mt-7 space-y-4">
+                    <div>
+                        <label for="email" class="mb-1.5 block text-sm font-semibold text-slate-700">Email address</label>
+                        <div class="auth-field">
+                            <i class="fas fa-envelope auth-field__icon" aria-hidden="true"></i>
+                            <input id="email" type="email" required autocomplete="email" placeholder="you@company.com"
+                                class="auth-field__input">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="mb-1.5 flex items-center justify-between">
+                            <label for="password" class="text-sm font-semibold text-slate-700">Password</label>
+                        </div>
+                        <div class="auth-field">
+                            <i class="fas fa-lock auth-field__icon" aria-hidden="true"></i>
+                            <input id="password" type="password" required autocomplete="current-password" placeholder="Enter your password"
+                                class="auth-field__input auth-field__input--password">
+                            <button type="button" class="auth-field__toggle" data-toggle-password="password" aria-label="Show password" title="Show password">
+                                <i class="fas fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-auth-submit mt-2">
+                        <i class="fas fa-arrow-right-to-bracket mr-2 opacity-90"></i>
+                        Sign in
+                    </button>
+                </form>
+
+                <p class="mt-7 text-center text-sm text-slate-600">
+                    New here?
+                    <a href="signup.html" class="font-semibold text-brand-600 hover:text-brand-700 transition-colors">Create an account</a>
+                </p>
+
+                <a href="admin-login.html" class="auth-admin-link">
+                    <span class="auth-admin-link__logo" aria-hidden="true">
+                        <span class="user-avatar-initials" data-user-avatar-initials>AD</span>
+                    </span>
+                    <span class="auth-admin-link__body">
+                        <span class="auth-admin-link__title">Admin portal</span>
+                        <span class="auth-admin-link__sub" data-admin-email>admin@exportnest.com</span>
+                    </span>
+                    <i class="fas fa-chevron-right auth-admin-link__arrow" aria-hidden="true"></i>
+                </a>
+
+                <p class="auth-footer-note lg:hidden">Made by Kartikey with ❤️</p>
+            </div>
+        </main>
+    </div>
+    <script src="../js/password-toggle.js"></script>
+    <script src="../js/login.js"></script>
+</body>
+</html>

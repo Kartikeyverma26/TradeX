@@ -1,5 +1,3 @@
-<div align="center">
-
 # 📦 ExportNest
 
 ### **Simplifying Global Trade, One Shipment at a Time**

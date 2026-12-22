@@ -137,7 +137,7 @@ MySQL stores users, products, clients, shipments, and account activity records.
 ### System Architecture Diagram
 
 <p align="center">
-  <img src="docs/diagrams/architecture-diagram.png" alt="TradeX System Architecture Diagram" width="900"/>
+  <img src="./architecture-diagram.png" alt="TradeX System Architecture Diagram" width="900"/>
 </p>
 
 ---
@@ -151,7 +151,7 @@ This section illustrates the primary workflows within TradeX, including user aut
 The registration and authentication workflow allows users to create accounts, authenticate their credentials, and access the appropriate dashboard.
 
 <p align="center">
-  <img src="./architecture-diagram.png" alt="User Registration and Authentication Sequence Diagram" width="900"/>
+  <img src="./auth-sequence-flow.png" alt="User Registration and Authentication Sequence Diagram" width="900"/>
 </p>
 
 ### 5.2 Shipment Creation & Tracking Flow

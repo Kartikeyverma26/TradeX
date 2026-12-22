@@ -151,7 +151,7 @@ This section illustrates the primary workflows within TradeX, including user aut
 The registration and authentication workflow allows users to create accounts, authenticate their credentials, and access the appropriate dashboard.
 
 <p align="center">
-  <img src="docs/diagrams/auth-sequence-flow.png" alt="User Registration and Authentication Sequence Diagram" width="900"/>
+  <img src="./architecture-diagram.png" alt="User Registration and Authentication Sequence Diagram" width="900"/>
 </p>
 
 ### 5.2 Shipment Creation & Tracking Flow
@@ -159,7 +159,7 @@ The registration and authentication workflow allows users to create accounts, au
 This workflow demonstrates how users create shipments, validate shipment information, store records, and retrieve shipment status.
 
 <p align="center">
-  <img src="docs/diagrams/shipment-sequence-flow.png" alt="Shipment Creation and Tracking Sequence Diagram" width="900"/>
+  <img src="./shipment-sequence-flow.png" alt="Shipment Creation and Tracking Sequence Diagram" width="900"/>
 </p>
 
 ### 5.3 Overall TradeX Business Workflow
@@ -167,7 +167,7 @@ This workflow demonstrates how users create shipments, validate shipment informa
 The following flowchart provides a high-level overview of how administrators and regular users interact with different modules of the platform.
 
 <p align="center">
-  <img src="docs/diagrams/application-flow.png" alt="Overall TradeX Business Workflow" width="900"/>
+  <img src="./application-flow.png" alt="Overall TradeX Business Workflow" width="900"/>
 </p>
 
 ---
